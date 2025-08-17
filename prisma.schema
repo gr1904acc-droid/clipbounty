@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  verified  Boolean  @default(false)
+  accounts  Account[]
+  listings  Listing[]
+}
+
+model Account {
+  id        String   @id @default(cuid())
+  platform  String
+  handle    String
+  verified  Boolean  @default(false)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model Listing {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  category    String
+  budgetCents Int
+  payoutCents Int
+  minPayout   Int
+  maxPayout   Int
+  deadline    DateTime
+  imageUrl    String?
+  creatorId   String
+  creator     User     @relation(fields: [creatorId], references: [id])
+  createdAt   DateTime @default(now())
+}
